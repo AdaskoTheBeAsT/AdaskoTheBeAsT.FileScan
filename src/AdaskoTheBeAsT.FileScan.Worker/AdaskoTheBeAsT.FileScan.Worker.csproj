@@ -1,0 +1,265 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishRuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</PublishRuntimeIdentifier>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <!-- Deployable headless queue-driven multi-engine scanning worker; not published as a NuGet package. -->
+    <IsPackable>false</IsPackable>
+    <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+
+    <!--
+      Cloud & messaging provider scoping (ADR 0008 / ADR 0011):
+        -p:ScanWorkerProviders=all                       (default: all storage + all 10 messaging brokers + webhook)
+        -p:ScanWorkerProviders=azure                     (Azure Blob + Service Bus + Storage Queue + Event Hubs + Azure Monitor)
+        -p:ScanWorkerProviders=aws                       (AWS S3 + SQS + SNS + EventBridge)
+        -p:ScanWorkerProviders=gcp                       (Google Cloud Storage + Pub/Sub)
+        -p:ScanWorkerProviders=kafka                     (Apache Kafka messaging + FileSystem stores)
+        -p:ScanWorkerProviders=rabbitmq                  (RabbitMQ AMQP 0-9-1 messaging + FileSystem stores)
+        -p:ScanWorkerProviders=rabbitmq-streams          (RabbitMQ Streams messaging + FileSystem stores)
+        -p:ScanWorkerProviders=aws-s3,kafka,webhook      (fine-grained: S3 + Kafka + Webhook only)
+        -p:ScanWorkerProviders=azure-storage,azure-servicebus
+        -p:ScanWorkerProviders=none                      (FileSystem payload stores only)
+    -->
+    <ScanWorkerProviders Condition="'$(ScanWorkerProviders)' == ''">all</ScanWorkerProviders>
+    <_ProvidersNorm>,$(ScanWorkerProviders.ToLowerInvariant().Replace(';', ',').Replace('+', ',').Replace(' ', '')),</_ProvidersNorm>
+    <IncludeAzureProvider Condition="'$(IncludeAzureProvider)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',azure,')))">true</IncludeAzureProvider>
+    <IncludeAzureStorageProvider Condition="'$(IncludeAzureStorageProvider)' == '' And ('$(IncludeAzureProvider)' == 'true' Or $(_ProvidersNorm.Contains(',azure-storage,')))">true</IncludeAzureStorageProvider>
+    <IncludeAzureServiceBusProvider Condition="'$(IncludeAzureServiceBusProvider)' == '' And ('$(IncludeAzureProvider)' == 'true' Or $(_ProvidersNorm.Contains(',azure-servicebus,')))">true</IncludeAzureServiceBusProvider>
+    <IncludeAzureStorageQueueProvider Condition="'$(IncludeAzureStorageQueueProvider)' == '' And ('$(IncludeAzureProvider)' == 'true' Or $(_ProvidersNorm.Contains(',azure-storagequeue,')))">true</IncludeAzureStorageQueueProvider>
+    <IncludeAzureEventHubsProvider Condition="'$(IncludeAzureEventHubsProvider)' == '' And ('$(IncludeAzureProvider)' == 'true' Or $(_ProvidersNorm.Contains(',azure-eventhubs,')))">true</IncludeAzureEventHubsProvider>
+
+    <IncludeAwsProvider Condition="'$(IncludeAwsProvider)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',aws,')))">true</IncludeAwsProvider>
+    <IncludeAwsS3Provider Condition="'$(IncludeAwsS3Provider)' == '' And ('$(IncludeAwsProvider)' == 'true' Or $(_ProvidersNorm.Contains(',aws-s3,')))">true</IncludeAwsS3Provider>
+    <IncludeAwsSqsProvider Condition="'$(IncludeAwsSqsProvider)' == '' And ('$(IncludeAwsProvider)' == 'true' Or $(_ProvidersNorm.Contains(',aws-sqs,')))">true</IncludeAwsSqsProvider>
+    <IncludeAwsSnsProvider Condition="'$(IncludeAwsSnsProvider)' == '' And ('$(IncludeAwsProvider)' == 'true' Or $(_ProvidersNorm.Contains(',aws-sns,')))">true</IncludeAwsSnsProvider>
+    <IncludeAwsEventBridgeProvider Condition="'$(IncludeAwsEventBridgeProvider)' == '' And ('$(IncludeAwsProvider)' == 'true' Or $(_ProvidersNorm.Contains(',aws-eventbridge,')))">true</IncludeAwsEventBridgeProvider>
+
+    <IncludeGoogleCloudProvider Condition="'$(IncludeGoogleCloudProvider)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',gcp,')) Or $(_ProvidersNorm.Contains(',googlecloud,')))">true</IncludeGoogleCloudProvider>
+    <IncludeGoogleCloudStorageProvider Condition="'$(IncludeGoogleCloudStorageProvider)' == '' And ('$(IncludeGoogleCloudProvider)' == 'true' Or $(_ProvidersNorm.Contains(',gcp-storage,')))">true</IncludeGoogleCloudStorageProvider>
+    <IncludeGoogleCloudPubSubProvider Condition="'$(IncludeGoogleCloudPubSubProvider)' == '' And ('$(IncludeGoogleCloudProvider)' == 'true' Or $(_ProvidersNorm.Contains(',gcp-pubsub,')))">true</IncludeGoogleCloudPubSubProvider>
+
+    <IncludeKafkaProvider Condition="'$(IncludeKafkaProvider)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',kafka,')))">true</IncludeKafkaProvider>
+    <IncludeRabbitMqProvider Condition="'$(IncludeRabbitMqProvider)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',rabbitmq,')))">true</IncludeRabbitMqProvider>
+    <IncludeRabbitMqStreamsProvider Condition="'$(IncludeRabbitMqStreamsProvider)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',rabbitmq-streams,')) Or $(_ProvidersNorm.Contains(',rabbitmqstreams,')))">true</IncludeRabbitMqStreamsProvider>
+    <IncludeWebhookSink Condition="'$(IncludeWebhookSink)' == '' And ($(_ProvidersNorm.Contains(',all,')) Or $(_ProvidersNorm.Contains(',webhook,')))">true</IncludeWebhookSink>
+
+    <!--
+      Scan engine scoping (Topology A / B / C):
+        -p:ScanEngines=all              (default: in-process YARA-X + Remote YARA-X + ClamAV + Composite)
+        -p:ScanEngines=yarax,clamav     (Topology A: 3-container combined worker with in-proc YARA-X + ClamAV client)
+        -p:ScanEngines=clamav           (Topology B/C: dedicated ClamAV worker, zero native binaries)
+        -p:ScanEngines=yarax            (Topology B: dedicated in-proc YARA-X worker)
+        -p:ScanEngines=yarax-remote     (Topology C: thin managed worker calling remote YaraX.WebApi, zero native binaries)
+    -->
+    <ScanEngines Condition="'$(ScanEngines)' == ''">all</ScanEngines>
+    <_EnginesNorm>,$(ScanEngines.ToLowerInvariant().Replace(';', ',').Replace('+', ',').Replace(' ', '')),</_EnginesNorm>
+    <IncludeYaraXEngine Condition="'$(IncludeYaraXEngine)' == '' And ($(_EnginesNorm.Contains(',all,')) Or $(_EnginesNorm.Contains(',yarax,')))">true</IncludeYaraXEngine>
+    <IncludeYaraXRemoteEngine Condition="'$(IncludeYaraXRemoteEngine)' == '' And ($(_EnginesNorm.Contains(',all,')) Or $(_EnginesNorm.Contains(',yarax-remote,')) Or $(_EnginesNorm.Contains(',yaraxremote,')))">true</IncludeYaraXRemoteEngine>
+    <IncludeClamAvEngine Condition="'$(IncludeClamAvEngine)' == '' And ($(_EnginesNorm.Contains(',all,')) Or $(_EnginesNorm.Contains(',clamav,')))">true</IncludeClamAvEngine>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IncludeAzureProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AZURE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAzureStorageProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AZURE_STORAGE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAzureServiceBusProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AZURE_SERVICEBUS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAzureStorageQueueProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AZURE_STORAGEQUEUE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAzureEventHubsProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AZURE_EVENTHUBS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAwsS3Provider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AWS_S3</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAwsSqsProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AWS_SQS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAwsSnsProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AWS_SNS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAwsEventBridgeProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AWS_EVENTBRIDGE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeGoogleCloudStorageProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_GCP_STORAGE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeGoogleCloudPubSubProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_GCP_PUBSUB</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeKafkaProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_KAFKA</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeRabbitMqProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_RABBITMQ</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeRabbitMqStreamsProvider)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_RABBITMQ_STREAMS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeWebhookSink)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_WEBHOOK</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_ENGINE_YARAX</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeYaraXRemoteEngine)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_ENGINE_YARAX_REMOTE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeClamAvEngine)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_ENGINE_CLAMAV</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Process" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAzureProvider)' == 'true'">
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Interop.Execution.AspNetCore" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native" Condition="'$(RuntimeIdentifier)' == ''" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native.win-x64" Condition="'$(RuntimeIdentifier)' == 'win-x64'" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native.linux-x64" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native.linux-musl-x64" Condition="'$(RuntimeIdentifier)' == 'linux-musl-x64'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Contracts\AdaskoTheBeAsT.FileScan.Contracts.csproj" />
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Abstractions\AdaskoTheBeAsT.FileScan.Abstractions.csproj" />
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.Composite\AdaskoTheBeAsT.FileScan.Engine.Composite.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.FileSystem\AdaskoTheBeAsT.Storage.FileSystem.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.YaraX\AdaskoTheBeAsT.FileScan.Engine.YaraX.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeYaraXRemoteEngine)' == 'true'">
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.YaraX.Remote\AdaskoTheBeAsT.FileScan.Engine.YaraX.Remote.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeClamAvEngine)' == 'true'">
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.ClamAV\AdaskoTheBeAsT.FileScan.Engine.ClamAV.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAzureStorageProvider)' == 'true' And '$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.AzureBlob\AdaskoTheBeAsT.Storage.AzureBlob.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAzureStorageProvider)' == 'true' And '$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.AzureBlob" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAzureServiceBusProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.AzureServiceBus\AdaskoTheBeAsT.Messaging.AzureServiceBus.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAzureServiceBusProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.AzureServiceBus" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAzureStorageQueueProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.AzureStorageQueue\AdaskoTheBeAsT.Messaging.AzureStorageQueue.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAzureStorageQueueProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.AzureStorageQueue" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAzureEventHubsProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.AzureEventHubs\AdaskoTheBeAsT.Messaging.AzureEventHubs.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAzureEventHubsProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.AzureEventHubs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAwsS3Provider)' == 'true' And '$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.AwsS3\AdaskoTheBeAsT.Storage.AwsS3.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAwsS3Provider)' == 'true' And '$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.AwsS3" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAwsSqsProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.AwsSqs\AdaskoTheBeAsT.Messaging.AwsSqs.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAwsSqsProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.AwsSqs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAwsSnsProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.AwsSns\AdaskoTheBeAsT.Messaging.AwsSns.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAwsSnsProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.AwsSns" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAwsEventBridgeProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.AwsEventBridge\AdaskoTheBeAsT.Messaging.AwsEventBridge.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeAwsEventBridgeProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.AwsEventBridge" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeGoogleCloudStorageProvider)' == 'true' And '$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.GoogleCloud\AdaskoTheBeAsT.Storage.GoogleCloud.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeGoogleCloudStorageProvider)' == 'true' And '$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.GoogleCloud" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeGoogleCloudPubSubProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.GoogleCloudPubSub\AdaskoTheBeAsT.Messaging.GoogleCloudPubSub.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeGoogleCloudPubSubProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.GoogleCloudPubSub" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeKafkaProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.Kafka\AdaskoTheBeAsT.Messaging.Kafka.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeKafkaProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.Kafka" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeRabbitMqProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.RabbitMq\AdaskoTheBeAsT.Messaging.RabbitMq.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeRabbitMqProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.RabbitMq" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeRabbitMqStreamsProvider)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.RabbitMq.Streams\AdaskoTheBeAsT.Messaging.RabbitMq.Streams.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeRabbitMqStreamsProvider)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.RabbitMq.Streams" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeWebhookSink)' == 'true' And '$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.Webhook\AdaskoTheBeAsT.Messaging.Webhook.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeWebhookSink)' == 'true' And '$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.Webhook" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <Content Include="rules\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

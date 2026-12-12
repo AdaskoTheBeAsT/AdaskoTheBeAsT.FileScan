@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Contracts\AdaskoTheBeAsT.FileScan.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Abstractions\AdaskoTheBeAsT.FileScan.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.FileSystem\AdaskoTheBeAsT.Storage.FileSystem.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>AdaskoTheBeAsT.FileScan.Engine.ClamAV</PackageId>
+    <Title>AdaskoTheBeAsT.FileScan.Engine.ClamAV</Title>
+    <Description>ClamAV clamd IScanEngine adapter for AdaskoTheBeAsT.FileScan backed by MIT-licensed AdaskoTheBeAsT.ClamAV.Client (TCP, TLS, Unix domain socket, and :ro local mount zSCAN/zCONTSCAN).</Description>
+    <PackageTags>filescan;clamav;clamd;antivirus;malware;scanner;engine</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Abstractions\AdaskoTheBeAsT.FileScan.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalClamAvProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoClamAvRepoRoot)src\AdaskoTheBeAsT.ClamAV.Client\AdaskoTheBeAsT.ClamAV.Client.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalClamAvProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.ClamAV.Client" />
+  </ItemGroup>
+
+</Project>

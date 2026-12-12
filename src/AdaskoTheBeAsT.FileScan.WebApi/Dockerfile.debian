@@ -1,0 +1,46 @@
+# Build from the repository root (Linux Docker engine):
+#   docker build -f src/AdaskoTheBeAsT.FileScan.WebApi/Dockerfile.debian --build-arg SCAN_ENGINES=yarax,clamav -t adaskothebeast/filescan-webapi:debian .
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
+ARG BASE_IMAGE=mcr.microsoft.com/dotnet/aspnet:11.0
+ARG SCAN_ENGINES=all
+
+FROM ${SDK_IMAGE} AS build
+ARG SCAN_ENGINES
+
+WORKDIR /src
+
+COPY Directory.Build.props Directory.Packages.props Directory.Build.targets DeterministicBuild.targets stylecop.json SecurityCodeScan.config.yml .editorconfig global.json ./
+COPY src/ src/
+
+RUN dotnet restore src/AdaskoTheBeAsT.FileScan.WebApi/AdaskoTheBeAsT.FileScan.WebApi.csproj \
+    -r linux-x64 \
+    -p:ScanEngines=${SCAN_ENGINES} \
+    -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false
+
+RUN dotnet publish src/AdaskoTheBeAsT.FileScan.WebApi/AdaskoTheBeAsT.FileScan.WebApi.csproj \
+    -c Release \
+    -r linux-x64 \
+    --no-restore \
+    --self-contained false \
+    -p:UseAppHost=false \
+    -p:ScanEngines=${SCAN_ENGINES} \
+    -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false \
+    -o /out
+
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+
+COPY --from=build /out/ /app/
+
+RUN mkdir -p /app/rules /app/temp \
+    && chown -R "${APP_UID}:${APP_UID}" /app/rules /app/temp
+
+USER ${APP_UID}
+
+ENV ASPNETCORE_URLS=http://+:8080 \
+    YaraXConfiguration__TempDirectory=/app/temp \
+    FileScanSpool__TempDirectory=/app/temp
+EXPOSE 8080 8081
+
+ENTRYPOINT ["dotnet", "AdaskoTheBeAsT.FileScan.WebApi.dll"]

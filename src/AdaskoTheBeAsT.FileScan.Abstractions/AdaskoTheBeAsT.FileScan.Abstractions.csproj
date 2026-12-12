@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>AdaskoTheBeAsT.FileScan.Abstractions</PackageId>
+    <Title>AdaskoTheBeAsT.FileScan.Abstractions</Title>
+    <Description>Engine-agnostic scanning abstractions (IScanEngine, IPayloadStore, IScanJobSource, IVerdictSink, IPostScanAction, ISpoolCapacityMonitor), bounded temp spooling, reference scanning, and async scan job processor for AdaskoTheBeAsT.FileScan.</Description>
+    <PackageTags>filescan;malware;antivirus;yarax;clamav;abstractions;storage;messaging;security</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Contracts\AdaskoTheBeAsT.FileScan.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.Abstractions\AdaskoTheBeAsT.Messaging.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.Abstractions\AdaskoTheBeAsT.Storage.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.Abstractions" />
+  </ItemGroup>
+
+</Project>

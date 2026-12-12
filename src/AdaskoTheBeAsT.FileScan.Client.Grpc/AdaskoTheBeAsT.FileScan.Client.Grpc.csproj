@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>AdaskoTheBeAsT.FileScan.Client.Grpc</PackageId>
+    <Title>AdaskoTheBeAsT.FileScan.Client.Grpc</Title>
+    <Description>Typed gRPC client for AdaskoTheBeAsT.FileScan.WebApi with client-streaming scans, reference-based scans, unary transient retries, and optional Microsoft Entra ID M2M authentication.</Description>
+    <PackageTags>filescan;malware;antivirus;grpc;grpc-client;entra-id;security;scanner</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.Identity.Client" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Contracts\AdaskoTheBeAsT.FileScan.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AdaskoTheBeAsT.FileScan.Clients.Test" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\Shared\Protos\filescan_scanner.proto" Link="Protos\filescan_scanner.proto" GrpcServices="Client" />
+    <Compile Include="..\Shared\Grpc\FileScanGrpcContractMapper.cs" Link="Grpc\FileScanGrpcContractMapper.cs" />
+    <None Include="..\Shared\Protos\filescan_scanner.proto" Pack="true" PackagePath="protos" Visible="false" />
+  </ItemGroup>
+
+</Project>

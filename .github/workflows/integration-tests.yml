@@ -1,0 +1,34 @@
+name: Multi-Engine Integration Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 0"
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "test/integ/**"
+      - ".github/workflows/integration-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  multi-engine-container:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Run live YARA-X + ClamAV Testcontainers integration suite
+        env:
+          FILESCAN_RUN_CONTAINER_TESTS: "true"
+        run: dotnet test test/integ/AdaskoTheBeAsT.FileScan.IntegrationTest/AdaskoTheBeAsT.FileScan.IntegrationTest.csproj --configuration Release

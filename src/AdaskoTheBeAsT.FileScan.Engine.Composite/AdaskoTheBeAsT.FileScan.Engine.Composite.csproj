@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>AdaskoTheBeAsT.FileScan.Engine.Composite</PackageId>
+    <Title>AdaskoTheBeAsT.FileScan.Engine.Composite</Title>
+    <Description>Parallel multi-engine composite IScanEngine for AdaskoTheBeAsT.FileScan. Scans a single downloaded or spooled payload concurrently across multiple engines using lock-free RandomAccess views and fail-closed unanimous-clean aggregation.</Description>
+    <PackageTags>filescan;composite;multi-engine;parallel;malware;scanner;engine</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Abstractions\AdaskoTheBeAsT.FileScan.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package adaskothebeast.filescan.v1;
+
+option csharp_namespace = "AdaskoTheBeAsT.FileScan.Grpc.V1";
+
+service FileScanScanner {
+  // Small binary payloads without JSON Base64 overhead.
+  rpc ScanBytes (ScanBytesRequest) returns (ScanResponse);
+
+  // Large payloads streamed in 64-128 KiB chunks with a typed leading header.
+  rpc ScanStream (stream ScanStreamRequest) returns (ScanResponse);
+
+  // Zero-copy local sidecar mount or server-configured remote payload store reference.
+  rpc ScanReference (ScanReferenceRequest) returns (ScanReferenceResponse);
+
+  // Health and signature/rules version snapshot across all active engines.
+  rpc GetEnginesStatus (GetEnginesStatusRequest) returns (EnginesStatusResponse);
+}
+
+enum ScanVerdictProto {
+  SCAN_VERDICT_CLEAN = 0;
+  SCAN_VERDICT_INFECTED = 1;
+  SCAN_VERDICT_INCOMPLETE = 2;
+  SCAN_VERDICT_FAILED = 3;
+}
+
+enum ScanFailureCodeProto {
+  SCAN_FAILURE_CODE_NONE = 0;
+  SCAN_FAILURE_CODE_INVALID_JOB = 1;
+  SCAN_FAILURE_CODE_STORE_NOT_FOUND = 2;
+  SCAN_FAILURE_CODE_INVALID_OBJECT_KEY = 3;
+  SCAN_FAILURE_CODE_PAYLOAD_NOT_FOUND = 4;
+  SCAN_FAILURE_CODE_VERSION_MISMATCH = 5;
+  SCAN_FAILURE_CODE_LENGTH_MISMATCH = 6;
+  SCAN_FAILURE_CODE_PAYLOAD_TOO_LARGE = 7;
+  SCAN_FAILURE_CODE_SCAN_TIMEOUT = 8;
+  SCAN_FAILURE_CODE_INVALID_SCAN_OPTIONS = 9;
+  SCAN_FAILURE_CODE_SCAN_ERROR = 10;
+  SCAN_FAILURE_CODE_REPLY_SINK_NOT_FOUND = 11;
+  SCAN_FAILURE_CODE_HEURISTICS_LIMITS_EXCEEDED = 12;
+  SCAN_FAILURE_CODE_ENCRYPTED_CONTENT = 13;
+  SCAN_FAILURE_CODE_ENGINE_UNAVAILABLE = 14;
+  SCAN_FAILURE_CODE_ENGINE_NOT_CONFIGURED = 15;
+  SCAN_FAILURE_CODE_PROTOCOL_ERROR = 16;
+  SCAN_FAILURE_CODE_AUTHENTICATION_FAILED = 17;
+}
+
+message ScanOptions {
+  optional int32 timeout_seconds = 1;
+  optional bool include_tags = 2;
+  optional bool include_metadata = 3;
+  optional bool include_patterns = 4;
+  optional bool fast_scan = 5;
+  optional int32 max_matches_per_pattern = 6;
+  map<string, string> engine_parameters = 7;
+}
+
+message ScanBytesRequest {
+  bytes data = 1;
+  ScanOptions options = 2;
+}
+
+message ScanStreamHeader {
+  optional int64 expected_length = 1;
+  ScanOptions options = 2;
+}
+
+message ScanStreamRequest {
+  oneof payload {
+    ScanStreamHeader header = 1;
+    bytes chunk = 2;
+  }
+}
+
+message ScanReferenceRequest {
+  string store_name = 1;
+  string object_key = 2;
+  optional string expected_version = 3;
+  optional int64 expected_length = 4;
+  ScanOptions options = 5;
+}
+
+message ScanFindingProto {
+  string engine_name = 1;
+  string identifier = 2;
+  optional string namespace = 3;
+  repeated string tags = 4;
+  map<string, string> metadata = 5;
+}
+
+message ScanEngineResultProto {
+  string engine_name = 1;
+  ScanVerdictProto verdict = 2;
+  int64 scanned_bytes = 3;
+  optional string engine_version = 4;
+  optional string rules_or_database_version = 5;
+  repeated ScanFindingProto findings = 6;
+  ScanFailureCodeProto failure_code = 7;
+  double duration_milliseconds = 8;
+  optional string error_message = 9;
+}
+
+message ScanResponse {
+  ScanVerdictProto verdict = 1;
+  int64 scanned_bytes = 2;
+  double duration_milliseconds = 3;
+  repeated ScanEngineResultProto engines = 4;
+  ScanFailureCodeProto failure_code = 5;
+  optional string error_message = 6;
+}
+
+message ScanReferenceResponse {
+  string store_name = 1;
+  string object_key = 2;
+  optional string scanned_version = 3;
+  int64 scanned_bytes = 4;
+  ScanVerdictProto verdict = 5;
+  repeated ScanEngineResultProto engines = 6;
+  ScanFailureCodeProto failure_code = 7;
+  optional string error_message = 8;
+  string completed_at_utc = 9;
+}
+
+message GetEnginesStatusRequest {
+}
+
+message ScanEngineHealthProto {
+  string engine_name = 1;
+  bool is_healthy = 2;
+  optional string engine_version = 3;
+  optional string rules_or_database_version = 4;
+  optional string description = 5;
+  optional string checked_at_utc = 6;
+}
+
+message EnginesStatusResponse {
+  repeated ScanEngineHealthProto engines = 1;
+  string checked_at_utc = 2;
+}

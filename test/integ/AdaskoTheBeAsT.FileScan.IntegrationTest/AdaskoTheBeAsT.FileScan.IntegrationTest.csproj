@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <TestTfmsInParallel>false</TestTfmsInParallel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Client.Grpc\AdaskoTheBeAsT.FileScan.Client.Grpc.csproj" />
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Client.Http\AdaskoTheBeAsT.FileScan.Client.Http.csproj" />
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Engine.ClamAV\AdaskoTheBeAsT.FileScan.Engine.ClamAV.csproj" />
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Engine.Composite\AdaskoTheBeAsT.FileScan.Engine.Composite.csproj" />
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.Engine.YaraX\AdaskoTheBeAsT.FileScan.Engine.YaraX.csproj" />
+    <ProjectReference Include="..\..\..\src\AdaskoTheBeAsT.FileScan.WebApi\AdaskoTheBeAsT.FileScan.WebApi.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.FileSystem\AdaskoTheBeAsT.Storage.FileSystem.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalMessagingProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.Webhook\AdaskoTheBeAsT.Messaging.Webhook.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalMessagingProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Messaging.Webhook" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="xunit.runner.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

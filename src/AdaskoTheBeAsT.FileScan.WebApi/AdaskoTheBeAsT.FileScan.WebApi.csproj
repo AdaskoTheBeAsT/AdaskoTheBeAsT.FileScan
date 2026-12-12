@@ -1,0 +1,105 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishRuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">win-x64</PublishRuntimeIdentifier>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <!-- Deployable ASP.NET Core multi-engine FileScan HTTP + gRPC microservice; not published as a NuGet package. -->
+    <IsPackable>false</IsPackable>
+    <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+
+    <!--
+      Scan engine scoping:
+        -p:ScanEngines=all              (default: in-process YARA-X + Remote YARA-X + ClamAV + Composite)
+        -p:ScanEngines=yarax,clamav     (Topology A: combined dual-engine HTTP/gRPC gateway)
+        -p:ScanEngines=clamav           (dedicated ClamAV HTTP/gRPC gateway, zero native binaries)
+        -p:ScanEngines=yarax            (dedicated in-proc YARA-X HTTP/gRPC gateway)
+        -p:ScanEngines=yarax-remote     (thin managed gateway forwarding to remote YaraX.WebApi, zero native binaries)
+    -->
+    <ScanEngines Condition="'$(ScanEngines)' == ''">all</ScanEngines>
+    <_EnginesNorm>,$(ScanEngines.ToLowerInvariant().Replace(';', ',').Replace('+', ',').Replace(' ', '')),</_EnginesNorm>
+    <IncludeYaraXEngine Condition="'$(IncludeYaraXEngine)' == '' And ($(_EnginesNorm.Contains(',all,')) Or $(_EnginesNorm.Contains(',yarax,')))">true</IncludeYaraXEngine>
+    <IncludeYaraXRemoteEngine Condition="'$(IncludeYaraXRemoteEngine)' == '' And ($(_EnginesNorm.Contains(',all,')) Or $(_EnginesNorm.Contains(',yarax-remote,')) Or $(_EnginesNorm.Contains(',yaraxremote,')))">true</IncludeYaraXRemoteEngine>
+    <IncludeClamAvEngine Condition="'$(IncludeClamAvEngine)' == '' And ($(_EnginesNorm.Contains(',all,')) Or $(_EnginesNorm.Contains(',clamav,')))">true</IncludeClamAvEngine>
+
+    <IncludeAzureMonitor Condition="'$(IncludeAzureMonitor)' == ''">true</IncludeAzureMonitor>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_ENGINE_YARAX</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeYaraXRemoteEngine)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_ENGINE_YARAX_REMOTE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeClamAvEngine)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_ENGINE_CLAMAV</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IncludeAzureMonitor)' == 'true'">
+    <DefineConstants>$(DefineConstants);FILESCAN_INCLUDE_AZURE_MONITOR</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.HeapCount" Value="4" />
+    <PackageReference Include="Asp.Versioning.Http" />
+    <PackageReference Include="Google.Protobuf" />
+    <PackageReference Include="Grpc.AspNetCore.Server" />
+    <PackageReference Include="Grpc.Tools" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Microsoft.Identity.Web" />
+    <PackageReference Include="NetEscapades.AspNetCore.SecurityHeaders" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Process" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeAzureMonitor)' == 'true'">
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Interop.Execution.AspNetCore" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native" Condition="'$(RuntimeIdentifier)' == ''" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native.win-x64" Condition="'$(RuntimeIdentifier)' == 'win-x64'" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native.linux-x64" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Native.linux-musl-x64" Condition="'$(RuntimeIdentifier)' == 'linux-musl-x64'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Contracts\AdaskoTheBeAsT.FileScan.Contracts.csproj" />
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Abstractions\AdaskoTheBeAsT.FileScan.Abstractions.csproj" />
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.Composite\AdaskoTheBeAsT.FileScan.Engine.Composite.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.FileSystem\AdaskoTheBeAsT.Storage.FileSystem.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalStorageProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.Storage.FileSystem" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.YaraX\AdaskoTheBeAsT.FileScan.Engine.YaraX.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeYaraXRemoteEngine)' == 'true'">
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.YaraX.Remote\AdaskoTheBeAsT.FileScan.Engine.YaraX.Remote.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IncludeClamAvEngine)' == 'true'">
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Engine.ClamAV\AdaskoTheBeAsT.FileScan.Engine.ClamAV.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\Shared\Protos\filescan_scanner.proto" Link="Protos\filescan_scanner.proto" GrpcServices="Server" Access="Internal" />
+    <Compile Include="..\Shared\Grpc\FileScanGrpcContractMapper.cs" Link="Grpc\FileScanGrpcContractMapper.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeYaraXEngine)' == 'true'">
+    <Content Include="rules\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

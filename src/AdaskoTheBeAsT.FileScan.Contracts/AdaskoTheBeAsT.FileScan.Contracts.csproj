@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>AdaskoTheBeAsT.FileScan.Contracts</PackageId>
+    <Title>AdaskoTheBeAsT.FileScan.Contracts</Title>
+    <Description>AOT-safe, engine-agnostic scanning contracts (verdicts, findings, scan jobs, reference requests, and System.Text.Json source-generation context) for AdaskoTheBeAsT.FileScan.</Description>
+    <PackageTags>filescan;malware;antivirus;yarax;clamav;contracts;aot;security</PackageTags>
+  </PropertyGroup>
+
+</Project>

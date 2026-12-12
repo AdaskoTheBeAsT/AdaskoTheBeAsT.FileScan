@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <PackageId>AdaskoTheBeAsT.FileScan.Engine.YaraX.Remote</PackageId>
+    <Title>AdaskoTheBeAsT.FileScan.Engine.YaraX.Remote</Title>
+    <Description>Remote VirusTotal YARA-X IScanEngine adapter for AdaskoTheBeAsT.FileScan calling an external AdaskoTheBeAsT.YaraX.WebApi service over HTTP or gRPC (zero native binaries on worker nodes).</Description>
+    <PackageTags>filescan;yarax;yara-x;remote;grpc;http;malware;scanner;engine</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdaskoTheBeAsT.FileScan.Abstractions\AdaskoTheBeAsT.FileScan.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalYaraXProjects)' == 'true'">
+    <ProjectReference Include="$(AdaskoYaraXRepoRoot)src\AdaskoTheBeAsT.YaraX.Client.Grpc\AdaskoTheBeAsT.YaraX.Client.Grpc.csproj" />
+    <ProjectReference Include="$(AdaskoYaraXRepoRoot)src\AdaskoTheBeAsT.YaraX.Client.Http\AdaskoTheBeAsT.YaraX.Client.Http.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseLocalYaraXProjects)' != 'true'">
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Client.Grpc" />
+    <PackageReference Include="AdaskoTheBeAsT.YaraX.Client.Http" />
+  </ItemGroup>
+
+</Project>

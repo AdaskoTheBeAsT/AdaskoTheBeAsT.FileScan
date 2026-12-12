@@ -1,0 +1,58 @@
+# Build from the repository root (Linux Docker engine):
+#   Topology A (combined dual-engine worker, 3 containers):
+#     docker build -f src/AdaskoTheBeAsT.FileScan.Worker/Dockerfile.chiseled --build-arg SCAN_WORKER_PROVIDERS=aws-s3,kafka,webhook --build-arg SCAN_ENGINES=yarax,clamav -t adaskothebeast/filescan-worker:chiseled .
+#   Topology B (dedicated ClamAV worker, zero native binaries):
+#     docker build -f src/AdaskoTheBeAsT.FileScan.Worker/Dockerfile.chiseled --build-arg SCAN_WORKER_PROVIDERS=azure-storage,azure-servicebus --build-arg SCAN_ENGINES=clamav -t adaskothebeast/filescan-worker:clamav-chiseled .
+#   Topology C (thin remote YARA-X worker, zero native binaries):
+#     docker build -f src/AdaskoTheBeAsT.FileScan.Worker/Dockerfile.chiseled --build-arg SCAN_WORKER_PROVIDERS=azure-storage,azure-servicebus --build-arg SCAN_ENGINES=yarax-remote -t adaskothebeast/filescan-worker:yarax-remote-chiseled .
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
+ARG BASE_IMAGE=mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled
+ARG SCAN_WORKER_PROVIDERS=all
+ARG SCAN_ENGINES=all
+
+FROM ${SDK_IMAGE} AS build
+ARG SCAN_WORKER_PROVIDERS
+ARG SCAN_ENGINES
+
+WORKDIR /src
+
+COPY Directory.Build.props Directory.Packages.props Directory.Build.targets DeterministicBuild.targets stylecop.json SecurityCodeScan.config.yml .editorconfig global.json ./
+COPY src/ src/
+
+RUN dotnet restore src/AdaskoTheBeAsT.FileScan.Worker/AdaskoTheBeAsT.FileScan.Worker.csproj \
+    -r linux-x64 \
+    -p:ScanWorkerProviders=${SCAN_WORKER_PROVIDERS} \
+    -p:ScanEngines=${SCAN_ENGINES} \
+    -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false
+
+RUN dotnet publish src/AdaskoTheBeAsT.FileScan.Worker/AdaskoTheBeAsT.FileScan.Worker.csproj \
+    -c Release \
+    -r linux-x64 \
+    --no-restore \
+    --self-contained false \
+    -p:UseAppHost=false \
+    -p:ScanWorkerProviders=${SCAN_WORKER_PROVIDERS} \
+    -p:ScanEngines=${SCAN_ENGINES} \
+    -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false \
+    -o /out
+
+# Chiseled images have no shell; prepare writable directories in the build stage
+# and copy them with non-root ownership into the distroless runtime image.
+RUN mkdir -p /out-writable/rules /out-writable/temp \
+    && if [ -d /out/rules ]; then mv /out/rules/* /out-writable/rules/ && rmdir /out/rules; fi
+
+FROM ${BASE_IMAGE}
+
+WORKDIR /app
+
+COPY --from=build /out/ /app/
+COPY --from=build --chown=$APP_UID:$APP_UID /out-writable/ /app/
+
+USER $APP_UID
+
+ENV ASPNETCORE_URLS=http://+:8080 \
+    YaraXConfiguration__TempDirectory=/app/temp \
+    FileScanSpool__TempDirectory=/app/temp
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "AdaskoTheBeAsT.FileScan.Worker.dll"]

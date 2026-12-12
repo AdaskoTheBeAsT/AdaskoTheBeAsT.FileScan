@@ -1,0 +1,101 @@
+<Project>
+
+  <PropertyGroup Label="Package">
+    <Version>1.0.0</Version>
+    <Authors>AdaskoTheBeAsT</Authors>
+    <Company>AdaskoTheBeAsT</Company>
+    <Product>AdaskoTheBeAsT.FileScan</Product>
+    <Description>Shared multi-engine file scanning platform for .NET supporting pluggable scan engines (YARA-X, ClamAV, composite), cloud payload stores, 10 messaging brokers, webhooks, hardened REST/gRPC WebApi, and KEDA-ready workers.</Description>
+    <Copyright>Copyright © AdaskoTheBeAsT. All rights Reserved</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/AdaskoTheBeAsT/AdaskoTheBeAsT.FileScan</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AdaskoTheBeAsT/AdaskoTheBeAsT.FileScan</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IsPackable>false</IsPackable>
+    <LangVersion>15.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);1701;1702;1591</NoWarn>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <PropertyGroup Label="SiblingRepositories">
+    <AdaskoMessagingRepoRoot Condition="'$(AdaskoMessagingRepoRoot)' == ''">$(MSBuildThisFileDirectory)..\AdaskoTheBeAsT.Messaging\</AdaskoMessagingRepoRoot>
+    <AdaskoMessagingPackageVersion Condition="'$(AdaskoMessagingPackageVersion)' == ''">1.0.0</AdaskoMessagingPackageVersion>
+    <AdaskoYaraXRepoRoot Condition="'$(AdaskoYaraXRepoRoot)' == ''">$(MSBuildThisFileDirectory)..\AdaskoTheBeAsT.YaraX\</AdaskoYaraXRepoRoot>
+    <AdaskoYaraXPackageVersion Condition="'$(AdaskoYaraXPackageVersion)' == ''">2.0.0</AdaskoYaraXPackageVersion>
+    <AdaskoStorageRepoRoot Condition="'$(AdaskoStorageRepoRoot)' == ''">$(MSBuildThisFileDirectory)..\AdaskoTheBeAsT.Storage\</AdaskoStorageRepoRoot>
+    <AdaskoStoragePackageVersion Condition="'$(AdaskoStoragePackageVersion)' == ''">1.0.0</AdaskoStoragePackageVersion>
+    <AdaskoClamAvRepoRoot Condition="'$(AdaskoClamAvRepoRoot)' == ''">$(MSBuildThisFileDirectory)..\AdaskoTheBeAsT.ClamAV.Client\</AdaskoClamAvRepoRoot>
+    <AdaskoClamAvPackageVersion Condition="'$(AdaskoClamAvPackageVersion)' == ''">1.0.0</AdaskoClamAvPackageVersion>
+  </PropertyGroup>
+
+  <PropertyGroup
+    Condition="'$(UseLocalMessagingProjects)' == '' and Exists('$(AdaskoMessagingRepoRoot)src\AdaskoTheBeAsT.Messaging.Abstractions\AdaskoTheBeAsT.Messaging.Abstractions.csproj')">
+    <UseLocalMessagingProjects>true</UseLocalMessagingProjects>
+  </PropertyGroup>
+
+  <PropertyGroup
+    Condition="'$(UseLocalYaraXProjects)' == '' and Exists('$(AdaskoYaraXRepoRoot)src\AdaskoTheBeAsT.YaraX.Interop.Core\AdaskoTheBeAsT.YaraX.Interop.Core.csproj')">
+    <UseLocalYaraXProjects>true</UseLocalYaraXProjects>
+  </PropertyGroup>
+
+  <PropertyGroup
+    Condition="'$(UseLocalStorageProjects)' == '' and Exists('$(AdaskoStorageRepoRoot)src\AdaskoTheBeAsT.Storage.Abstractions\AdaskoTheBeAsT.Storage.Abstractions.csproj')">
+    <UseLocalStorageProjects>true</UseLocalStorageProjects>
+  </PropertyGroup>
+
+  <PropertyGroup
+    Condition="'$(UseLocalClamAvProjects)' == '' and Exists('$(AdaskoClamAvRepoRoot)src\AdaskoTheBeAsT.ClamAV.Client\AdaskoTheBeAsT.ClamAV.Client.csproj')">
+    <UseLocalClamAvProjects>true</UseLocalClamAvProjects>
+  </PropertyGroup>
+
+  <!-- Based on article https://www.thomaslevesque.com/2017/09/18/common-msbuild-properties-and-items-with-directory-build-props/ -->
+  <ItemGroup>
+    <PackageReference Include="AdaskoTheBeAsT.AsyncFixer" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.Asyncify" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.CodeCracker.CSharp" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.ConcurrencyLab.ParallelChecker" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.IDisposableAnalyzers" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.Puma.Security.Rules.2022" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.ReflectionAnalyzer" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="AdaskoTheBeAsT.SecurityCodeScan.VS2022" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" ExcludeAssets="runtime" />
+    <PackageReference Include="Roslynator.CodeAnalysis.Analyzers" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="Roslynator.Formatting.Analyzers" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all"
+                      ExcludeAssets="runtime" />
+    <PackageReference Include="StyleCop.Analyzers" PrivateAssets="all" ExcludeAssets="runtime" />
+
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)SecurityCodeScan.config.yml" />
+  </ItemGroup>
+
+</Project>
