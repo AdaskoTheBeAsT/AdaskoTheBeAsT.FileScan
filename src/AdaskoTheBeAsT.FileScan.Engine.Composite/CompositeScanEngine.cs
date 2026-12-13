@@ -51,7 +51,7 @@ public sealed class CompositeScanEngine : IScanEngine
             ? CompositeEngineOptions.DefaultEngineName
             : _options.EngineName.Trim();
         MaximumFileBytes = _engines.Min(static e => e.MaximumFileBytes);
-        SupportsTrustedLocalFilePath = _engines.Any(static e => e.SupportsTrustedLocalFilePath);
+        SupportsTrustedLocalFilePath = _engines.Exists(static e => e.SupportsTrustedLocalFilePath);
     }
 
     public string EngineName { get; }
@@ -454,7 +454,7 @@ public sealed class CompositeScanEngine : IScanEngine
         long startTimestamp,
         CancellationToken cancellationToken)
     {
-        var needsStreamHandle = _engines.Any(static e => !e.SupportsTrustedLocalFilePath);
+        var needsStreamHandle = _engines.Exists(static e => !e.SupportsTrustedLocalFilePath);
         if (!needsStreamHandle)
         {
             using var directCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

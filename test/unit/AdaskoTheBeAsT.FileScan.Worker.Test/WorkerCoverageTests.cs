@@ -514,16 +514,16 @@ public sealed class WorkerCoverageTests
     public void WorkerHostingExtensions_ResolveAndRegisterEnginesAndCloudProviders()
     {
         // Null guards
-        Action nullEngineBuilder = () => WorkerHostingExtensions.AddConfiguredScanEngines(null!);
+        Action nullEngineBuilder = () => ((WebApplicationBuilder)null!).AddConfiguredScanEngines();
         nullEngineBuilder.Should().Throw<ArgumentNullException>();
         Action nullCloudServices = () =>
-            WorkerHostingExtensions.AddConfiguredCloudProviders(null!, new ConfigurationBuilder().Build());
+            ((IServiceCollection)null!).AddConfiguredCloudProviders(new ConfigurationBuilder().Build());
         nullCloudServices.Should().Throw<ArgumentNullException>();
         Action nullCloudConfig = () => new ServiceCollection().AddConfiguredCloudProviders(null!);
         nullCloudConfig.Should().Throw<ArgumentNullException>();
-        Action nullOtelBuilder = () => WorkerHostingExtensions.AddOptionalFileScanOpenTelemetry(null!);
+        Action nullOtelBuilder = () => ((WebApplicationBuilder)null!).AddOptionalFileScanOpenTelemetry();
         nullOtelBuilder.Should().Throw<ArgumentNullException>();
-        Action nullProbesApp = () => WorkerHostingExtensions.MapWorkerHealthProbes(null!);
+        Action nullProbesApp = () => ((WebApplication)null!).MapWorkerHealthProbes();
         nullProbesApp.Should().Throw<ArgumentNullException>();
 
         // Default auto-selection -> yarax
@@ -612,7 +612,7 @@ public sealed class WorkerCoverageTests
         // Exercise protected Program constructor
         DerivedWorkerProgram.Create().Should().NotBeNull();
 
-        // 1. Disabled
+        // 1. Disabled by default when OpenTelemetry is not enabled
         var disabledBuilder = WebApplication.CreateBuilder();
         var disabledInfo = disabledBuilder.AddOptionalFileScanOpenTelemetry();
         disabledInfo.Enabled.Should().BeFalse();

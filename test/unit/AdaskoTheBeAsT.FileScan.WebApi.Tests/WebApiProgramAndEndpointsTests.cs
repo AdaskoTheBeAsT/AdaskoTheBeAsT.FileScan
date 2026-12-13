@@ -151,7 +151,7 @@ public sealed class WebApiProgramAndEndpointsTests
             doc.Should().Contain("Bearer");
         }
 
-        // 3. GET /api/v1/filescan/engines/status (+ ApiNoCache + CorrelationId)
+        // 3. Engines status endpoint sets ApiNoCache and CorrelationId headers
         using (var statusReq = new HttpRequestMessage(HttpMethod.Get, "/api/v1/filescan/engines/status"))
         {
             statusReq.Headers.Add(FileScanAuthConstants.CorrelationIdHeaderName, "corr-test-1");

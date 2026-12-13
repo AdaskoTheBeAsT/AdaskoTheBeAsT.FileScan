@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -88,7 +89,7 @@ public sealed class WebApiExtensionsTests
             .Should()
             .BeTrue();
 
-        // BuildValidIssuers & BuildValidAudiences
+        // BuildValidIssuers and BuildValidAudiences
         var aad = new AzureAdSettings
         {
             Instance = "https://login.microsoftonline.com/",
@@ -300,7 +301,7 @@ public sealed class WebApiExtensionsTests
         // EngineHostingExtensions
         Action nullConfig = () => EngineHostingExtensions.ResolveEnabledEngines(null!);
         nullConfig.Should().Throw<ArgumentNullException>();
-        Action nullEngineBuilder = () => EngineHostingExtensions.AddConfiguredScanEngines(null!);
+        Action nullEngineBuilder = () => ((WebApplicationBuilder)null!).AddConfiguredScanEngines();
         nullEngineBuilder.Should().Throw<ArgumentNullException>();
 
         var defaultEngines = EngineHostingExtensions.ResolveEnabledEngines(new ConfigurationBuilder().Build());
@@ -420,7 +421,7 @@ public sealed class WebApiExtensionsTests
             });
         enabledGrpcBuilder.AddFileScanGrpc().Enabled.Should().BeTrue();
 
-        Action nullGrpcEndpoints = () => GrpcExtensions.MapFileScanGrpcEndpoints(null!);
+        Action nullGrpcEndpoints = () => ((IEndpointRouteBuilder)null!).MapFileScanGrpcEndpoints();
         nullGrpcEndpoints.Should().Throw<ArgumentNullException>();
     }
 
@@ -774,7 +775,7 @@ public sealed class WebApiExtensionsTests
     {
         var logger = NullLogger.Instance;
 
-        // 1. Disabled
+        // 1. Disabled by default when OpenTelemetry is not enabled
         var disabledBuilder = WebApplication.CreateBuilder();
         var disabled = disabledBuilder.AddOptionalFileScanOpenTelemetry();
         disabled.Enabled.Should().BeFalse();

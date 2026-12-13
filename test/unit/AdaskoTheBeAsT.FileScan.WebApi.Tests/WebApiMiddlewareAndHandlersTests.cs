@@ -375,7 +375,7 @@ public sealed class WebApiMiddlewareAndHandlersTests
 
         var mw = new TokenBlacklistMiddleware(next, logger, cacheMock.Object, pdsMock.Object);
 
-        // 2. Unauthenticated -> passthrough
+        // 2. Unauthenticated request passes through
         await mw.InvokeAsync(new DefaultHttpContext());
         nextCalls.Should().Be(2);
 
@@ -644,9 +644,9 @@ public sealed class WebApiMiddlewareAndHandlersTests
             "req",
             canceledCtx,
             (
-                _,
-                callContext) =>
-            Task.FromException<string>(new OperationCanceledException(callContext.CancellationToken)));
+                    _,
+                    callContext) =>
+                Task.FromException<string>(new OperationCanceledException(callContext.CancellationToken)));
         (await cancelAct.Should().ThrowAsync<RpcException>()).Which.StatusCode.Should().Be(StatusCode.Cancelled);
 
         // All 10 ClassifyException branches
@@ -718,7 +718,7 @@ public sealed class WebApiMiddlewareAndHandlersTests
         var service = new FileScanGrpcScannerService(engineMock.Object, refScannerMock.Object, [], sp, opts);
         var callCtx = new TestServerCallContext("/filescan.v1.FileScanScanner/Scan", ct);
 
-        // 1. GetEnginesStatus
+        // 1. GetEnginesStatus returns configured engines
         var status = await service.GetEnginesStatus(new GetEnginesStatusRequest(), callCtx);
         status.Engines.Should().ContainSingle();
 
