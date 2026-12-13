@@ -14,7 +14,6 @@ namespace AdaskoTheBeAsT.FileScan.Engine.Composite;
 internal sealed class RandomAccessReadStream : Stream
 {
     private readonly SafeFileHandle _handle;
-    private readonly long _length;
     private long _position;
 
     public RandomAccessReadStream(
@@ -25,7 +24,7 @@ internal sealed class RandomAccessReadStream : Stream
         ArgumentOutOfRangeException.ThrowIfNegative(length);
 
         _handle = handle;
-        _length = length;
+        Length = length;
     }
 
     public override bool CanRead => true;
@@ -34,7 +33,7 @@ internal sealed class RandomAccessReadStream : Stream
 
     public override bool CanWrite => false;
 
-    public override long Length => _length;
+    public override long Length { get; }
 
     public override long Position
     {
@@ -46,7 +45,7 @@ internal sealed class RandomAccessReadStream : Stream
         set
         {
             ArgumentOutOfRangeException.ThrowIfNegative(value);
-            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, _length);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(value, Length);
             _position = value;
         }
     }
@@ -68,12 +67,12 @@ internal sealed class RandomAccessReadStream : Stream
     public override int Read(Span<byte> buffer)
     {
         if (buffer.IsEmpty
-            || _position >= _length)
+            || _position >= Length)
         {
             return 0;
         }
 
-        var remaining = _length - _position;
+        var remaining = Length - _position;
         var toRead = remaining < buffer.Length ? (int)remaining : buffer.Length;
         var bytesRead = RandomAccess.Read(_handle, buffer[..toRead], _position);
         _position += bytesRead;
@@ -95,12 +94,12 @@ internal sealed class RandomAccessReadStream : Stream
         CancellationToken cancellationToken = default)
     {
         if (buffer.IsEmpty
-            || _position >= _length)
+            || _position >= Length)
         {
             return 0;
         }
 
-        var remaining = _length - _position;
+        var remaining = Length - _position;
         var toRead = remaining < buffer.Length ? (int)remaining : buffer.Length;
         var bytesRead = await RandomAccess
             .ReadAsync(_handle, buffer[..toRead], _position, cancellationToken)
@@ -117,12 +116,12 @@ internal sealed class RandomAccessReadStream : Stream
         {
             SeekOrigin.Begin => offset,
             SeekOrigin.Current => _position + offset,
-            SeekOrigin.End => _length + offset,
+            SeekOrigin.End => Length + offset,
             _ => throw new ArgumentOutOfRangeException(nameof(origin)),
         };
 
         ArgumentOutOfRangeException.ThrowIfNegative(next);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(next, _length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(next, Length);
         _position = next;
         return _position;
     }

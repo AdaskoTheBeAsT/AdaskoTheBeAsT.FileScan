@@ -21,7 +21,7 @@ namespace AdaskoTheBeAsT.FileScan.Engine.Composite;
 /// </summary>
 public sealed class CompositeScanEngine : IScanEngine
 {
-    private readonly IReadOnlyList<IScanEngine> _engines;
+    private readonly List<IScanEngine> _engines;
     private readonly FileScanSpoolManager _spoolManager;
     private readonly CompositeEngineOptions _options;
     private readonly TimeProvider _timeProvider;
@@ -43,6 +43,7 @@ public sealed class CompositeScanEngine : IScanEngine
         }
 
         _engines = list;
+        ChildEngines = list.AsReadOnly();
         _spoolManager = spoolManager ?? new FileScanSpoolManager();
         _options = options?.Value ?? new CompositeEngineOptions();
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -59,7 +60,7 @@ public sealed class CompositeScanEngine : IScanEngine
 
     public bool SupportsTrustedLocalFilePath { get; }
 
-    public IReadOnlyList<IScanEngine> ChildEngines => _engines;
+    public IReadOnlyList<IScanEngine> ChildEngines { get; }
 
     public async Task<ScanEngineHealth> CheckHealthAsync(CancellationToken cancellationToken = default)
     {
@@ -75,7 +76,7 @@ public sealed class CompositeScanEngine : IScanEngine
             AppendEngineVersion(versions, status.EngineName, status.RulesOrDatabaseVersion);
             var healthWord = status.IsHealthy ? "healthy" : "unhealthy";
             var detail = string.IsNullOrWhiteSpace(status.Description) ? string.Empty : $" ({status.Description})";
-            descriptions.Add(string.Create(CultureInfo.InvariantCulture, $"{status.EngineName}={healthWord}{detail}"));
+            descriptions.Add($"{status.EngineName}={healthWord}{detail}");
         }
 
         return new ScanEngineHealth(
@@ -275,8 +276,7 @@ public sealed class CompositeScanEngine : IScanEngine
         long startTimestamp,
         CancellationToken cancellationToken)
     {
-        if (expectedLength.HasValue
-            && expectedLength.Value > inMemoryThreshold)
+        if (expectedLength > inMemoryThreshold)
         {
             return await SpoolDirectlyAsync(source, expectedLength, startTimestamp, cancellationToken)
                 .ConfigureAwait(false);

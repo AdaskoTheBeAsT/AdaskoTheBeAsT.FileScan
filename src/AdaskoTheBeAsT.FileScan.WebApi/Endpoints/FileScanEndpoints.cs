@@ -28,6 +28,8 @@ namespace AdaskoTheBeAsT.FileScan.WebApi.Endpoints;
 
 public static class FileScanEndpoints
 {
+    private const string JsonContentType = "application/json";
+
     public static IEndpointRouteBuilder MapFileScanHealthProbes(this IEndpointRouteBuilder endpoints)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
@@ -103,8 +105,8 @@ public static class FileScanEndpoints
 
         scanGroup.MapPost("/scan/bytes", HandleScanBytesAsync)
             .WithMetadata(new FileScanEndpointBodyLimitMetadata(FileScanEndpointBodyLimitKind.JsonScan))
-            .WithMetadata(new RequiredContentTypeMetadata("application/json"))
-            .Accepts<ScanBytesRequest>("application/json")
+            .WithMetadata(new RequiredContentTypeMetadata(JsonContentType))
+            .Accepts<ScanBytesRequest>(JsonContentType)
             .Produces<ScanResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
@@ -113,8 +115,8 @@ public static class FileScanEndpoints
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         scanGroup.MapPost("/scan/reference", HandleScanReferenceAsync)
-            .WithMetadata(new RequiredContentTypeMetadata("application/json"))
-            .Accepts<ScanReferenceRequest>("application/json")
+            .WithMetadata(new RequiredContentTypeMetadata(JsonContentType))
+            .Accepts<ScanReferenceRequest>(JsonContentType)
             .Produces<ReferenceScanResult>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)

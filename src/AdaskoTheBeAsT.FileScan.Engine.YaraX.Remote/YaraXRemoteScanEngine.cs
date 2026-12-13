@@ -119,8 +119,7 @@ public sealed class YaraXRemoteScanEngine : IScanEngine
         ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (expectedLength.HasValue
-            && expectedLength.Value < 0)
+        if (expectedLength < 0)
         {
             return BuildFailureResult(
                 ScanVerdict.Incomplete,
@@ -130,17 +129,17 @@ public sealed class YaraXRemoteScanEngine : IScanEngine
                 "ExpectedLength cannot be negative.");
         }
 
-        if (expectedLength.HasValue
-            && expectedLength.Value > MaximumFileBytes)
+        if (expectedLength > MaximumFileBytes)
         {
+            var declaredLength = expectedLength.GetValueOrDefault();
             return BuildFailureResult(
                 ScanVerdict.Incomplete,
                 ScanFailureCode.PayloadTooLarge,
-                expectedLength.Value,
+                declaredLength,
                 TimeSpan.Zero,
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"Payload length {expectedLength.Value} bytes exceeds maximum {MaximumFileBytes} bytes."));
+                    $"Payload length {declaredLength} bytes exceeds maximum {MaximumFileBytes} bytes."));
         }
 
         var start = Stopwatch.GetTimestamp();

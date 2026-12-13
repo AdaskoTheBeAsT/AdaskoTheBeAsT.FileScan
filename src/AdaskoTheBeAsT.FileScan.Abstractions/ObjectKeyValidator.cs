@@ -36,7 +36,7 @@ public static class ObjectKeyValidator
                     $"ObjectKey exceeds maximum length of {maxLength} characters."));
         }
 
-        if (normalized.StartsWith('/')
+        if (normalized[0] == '/'
             || normalized.Contains('\\', StringComparison.Ordinal))
         {
             throw new FileScanInvalidObjectKeyException(

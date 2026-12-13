@@ -12,8 +12,6 @@ namespace AdaskoTheBeAsT.FileScan.Abstractions;
 /// </summary>
 public sealed class StoragePayloadStoreAdapter : IPayloadStore
 {
-    private readonly IReadStorage _storage;
-
     public StoragePayloadStoreAdapter(IReadStorage storage)
     {
         ArgumentNullException.ThrowIfNull(storage);
@@ -22,15 +20,15 @@ public sealed class StoragePayloadStoreAdapter : IPayloadStore
             throw new ArgumentException("Storage StoreName cannot be null or whitespace.", nameof(storage));
         }
 
-        _storage = storage;
+        InnerStorage = storage;
     }
 
-    public IReadStorage InnerStorage => _storage;
+    public IReadStorage InnerStorage { get; }
 
-    public string StoreName => _storage.StoreName;
+    public string StoreName => InnerStorage.StoreName;
 
     public PayloadReadMode ReadMode =>
-        _storage is ILocalFileStorage { SupportsDirectLocalPath: true }
+        InnerStorage is ILocalFileStorage { SupportsDirectLocalPath: true }
             ? PayloadReadMode.DirectLocalFilePath
             : PayloadReadMode.StreamToSpool;
 
@@ -40,7 +38,7 @@ public sealed class StoragePayloadStoreAdapter : IPayloadStore
     {
         try
         {
-            var meta = await _storage.GetMetadataAsync(objectKey, cancellationToken).ConfigureAwait(false);
+            var meta = await InnerStorage.GetMetadataAsync(objectKey, cancellationToken).ConfigureAwait(false);
             return new PayloadMetadata(
                 meta.Length ?? 0L,
                 meta.Version,
@@ -60,7 +58,7 @@ public sealed class StoragePayloadStoreAdapter : IPayloadStore
         try
         {
             var request = new StorageReadRequest(objectKey, Range: null, IfMatch: expectedVersion);
-            var result = await _storage.OpenReadAsync(request, cancellationToken).ConfigureAwait(false);
+            var result = await InnerStorage.OpenReadAsync(request, cancellationToken).ConfigureAwait(false);
             var length = result.Length
                          ?? result.Metadata?.Length
                          ?? (result.Content.CanSeek ? result.Content.Length : 0L);
@@ -81,7 +79,7 @@ public sealed class StoragePayloadStoreAdapter : IPayloadStore
         string objectKey,
         out string fullPath)
     {
-        if (_storage is ILocalFileStorage { SupportsDirectLocalPath: true } local)
+        if (InnerStorage is ILocalFileStorage { SupportsDirectLocalPath: true } local)
         {
             try
             {

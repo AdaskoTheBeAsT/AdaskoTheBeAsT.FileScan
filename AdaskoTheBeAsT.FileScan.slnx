@@ -47,6 +47,8 @@
     <Project Path="test/unit/AdaskoTheBeAsT.FileScan.Core.Test/AdaskoTheBeAsT.FileScan.Core.Test.csproj" />
     <Project Path="test/unit/AdaskoTheBeAsT.FileScan.Engines.Test/AdaskoTheBeAsT.FileScan.Engines.Test.csproj" />
     <Project Path="test/unit/AdaskoTheBeAsT.FileScan.Clients.Test/AdaskoTheBeAsT.FileScan.Clients.Test.csproj" />
+    <Project Path="test/unit/AdaskoTheBeAsT.FileScan.Worker.Test/AdaskoTheBeAsT.FileScan.Worker.Test.csproj" />
+    <Project Path="test/unit/AdaskoTheBeAsT.FileScan.WebApi.Tests/AdaskoTheBeAsT.FileScan.WebApi.Tests.csproj" />
   </Folder>
   <Folder Name="/test/integ/">
     <Project Path="test/integ/AdaskoTheBeAsT.FileScan.IntegrationTest/AdaskoTheBeAsT.FileScan.IntegrationTest.csproj" />

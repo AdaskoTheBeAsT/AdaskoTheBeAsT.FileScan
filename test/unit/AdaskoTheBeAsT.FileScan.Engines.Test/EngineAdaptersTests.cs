@@ -256,7 +256,7 @@ public sealed class EngineAdaptersTests
                     Latency = TimeSpan.FromMilliseconds(2),
                 });
 
-        IReloadableScanEngine clamEngine = new ClamAvScanEngine(clamClient.Object);
+        var clamEngine = new ClamAvScanEngine(clamClient.Object);
         var clamHealth = await clamEngine.ReloadAsync(ct);
         clamHealth.IsHealthy.Should().BeTrue();
         clamHealth.RulesOrDatabaseVersion.Should().Be("27600");
@@ -280,7 +280,7 @@ public sealed class EngineAdaptersTests
                     SourceDescription = "test",
                 });
 
-        IReloadableScanEngine yaraEngine = new YaraXScanEngine(yaraService.Object);
+        var yaraEngine = new YaraXScanEngine(yaraService.Object);
         var yaraHealth = await yaraEngine.ReloadAsync(ct);
         yaraHealth.IsHealthy.Should().BeTrue();
         yaraHealth.RulesOrDatabaseVersion.Should().Be("42");

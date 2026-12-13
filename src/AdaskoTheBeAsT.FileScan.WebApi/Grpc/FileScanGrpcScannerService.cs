@@ -250,10 +250,9 @@ internal sealed class FileScanGrpcScannerService(
             throw new InvalidDataException("Declared expected_length cannot be negative.");
         }
 
-        if (expectedLength.HasValue
-            && expectedLength.Value > maxFileBytes)
+        if (expectedLength > maxFileBytes)
         {
-            throw new FileScanPayloadTooLargeException(maxFileBytes, expectedLength.Value);
+            throw new FileScanPayloadTooLargeException(maxFileBytes, expectedLength.GetValueOrDefault());
         }
 
         var options = FileScanGrpcContractMapper.FromProto(header.Options);

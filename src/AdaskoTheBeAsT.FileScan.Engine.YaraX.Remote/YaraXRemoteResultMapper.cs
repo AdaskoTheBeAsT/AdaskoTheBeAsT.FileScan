@@ -28,7 +28,7 @@ internal static class YaraXRemoteResultMapper
         TimeSpan duration)
     {
         var findings = MapFindings(engineName, result.Matches);
-        var verdict = findings.Count > 0 ? ScanVerdict.Infected : ScanVerdict.Clean;
+        var verdict = findings.Length > 0 ? ScanVerdict.Infected : ScanVerdict.Clean;
 
         return new ScanEngineResult(
             EngineName: engineName,
@@ -41,7 +41,7 @@ internal static class YaraXRemoteResultMapper
             Duration: duration);
     }
 
-    private static IReadOnlyList<ScanFinding> MapFindings(
+    private static ScanFinding[] MapFindings(
         string engineName,
         IReadOnlyList<YaraXRuleMatch> matches)
     {

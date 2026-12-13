@@ -3,7 +3,7 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
-    <NoWarn>$(NoWarn);CC0022;CC0057;CC0091;MA0004;MA0051</NoWarn>
+    <NoWarn>$(NoWarn);CC0022;CC0057;CC0091;IDISP014;MA0004;MA0051</NoWarn>
     <OutputType>exe</OutputType>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>

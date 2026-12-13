@@ -370,7 +370,7 @@ internal static class WorkerHostingExtensions
         var payload = new Dictionary<string, object>(StringComparer.Ordinal)
         {
             ["status"] = report.Status.ToString(),
-            ["totalDurationMs"] = Math.Round(report.TotalDuration.TotalMilliseconds, 2),
+            ["totalDurationMs"] = Math.Round(report.TotalDuration.TotalMilliseconds, 2, MidpointRounding.AwayFromZero),
         };
 
         if (report.Entries.Count > 0)

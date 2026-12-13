@@ -134,40 +134,36 @@ public sealed class FileScanScannerClient(
         }
 
         var parts = new List<string>(6);
-        if (options.TimeoutSeconds.HasValue)
-        {
-            parts.Add(string.Create(CultureInfo.InvariantCulture, $"timeoutSeconds={options.TimeoutSeconds.Value}"));
-        }
-
-        if (options.IncludeTags.HasValue)
-        {
-            parts.Add($"includeTags={(options.IncludeTags.Value ? "true" : "false")}");
-        }
-
-        if (options.IncludeMetadata.HasValue)
-        {
-            parts.Add($"includeMetadata={(options.IncludeMetadata.Value ? "true" : "false")}");
-        }
-
-        if (options.IncludePatterns.HasValue)
-        {
-            parts.Add($"includePatterns={(options.IncludePatterns.Value ? "true" : "false")}");
-        }
-
-        if (options.FastScan.HasValue)
-        {
-            parts.Add($"fastScan={(options.FastScan.Value ? "true" : "false")}");
-        }
-
-        if (options.MaxMatchesPerPattern.HasValue)
-        {
-            parts.Add(
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"maxMatchesPerPattern={options.MaxMatchesPerPattern.Value}"));
-        }
+        AddIntOption(parts, "timeoutSeconds", options.TimeoutSeconds);
+        AddBoolOption(parts, "includeTags", options.IncludeTags);
+        AddBoolOption(parts, "includeMetadata", options.IncludeMetadata);
+        AddBoolOption(parts, "includePatterns", options.IncludePatterns);
+        AddBoolOption(parts, "fastScan", options.FastScan);
+        AddIntOption(parts, "maxMatchesPerPattern", options.MaxMatchesPerPattern);
 
         return parts.Count > 0 ? $"{basePath}?{string.Join('&', parts)}" : basePath;
+    }
+
+    private static void AddIntOption(
+        List<string> parts,
+        string name,
+        int? value)
+    {
+        if (value.HasValue)
+        {
+            parts.Add(string.Create(CultureInfo.InvariantCulture, $"{name}={value.Value}"));
+        }
+    }
+
+    private static void AddBoolOption(
+        List<string> parts,
+        string name,
+        bool? value)
+    {
+        if (value.HasValue)
+        {
+            parts.Add($"{name}={(value.Value ? "true" : "false")}");
+        }
     }
 
     private static async Task EnsureSuccessOrThrowAsync(

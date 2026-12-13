@@ -11,6 +11,7 @@ namespace AdaskoTheBeAsT.FileScan.Abstractions;
 /// </summary>
 public sealed class MessagingScanJobLease : IScanJobLease
 {
+    private const string DefaultBrokerName = "messaging";
     private readonly IMessageLease _inner;
 
     public MessagingScanJobLease(
@@ -59,7 +60,7 @@ public sealed class MessagingScanJobLease : IScanJobLease
         }
         catch (TransientBrokerException ex)
         {
-            throw new FileScanTransientBrokerException(ex.BrokerName ?? "messaging", ex.Message, ex);
+            throw new FileScanTransientBrokerException(ex.BrokerName ?? DefaultBrokerName, ex.Message, ex);
         }
     }
 
@@ -71,7 +72,7 @@ public sealed class MessagingScanJobLease : IScanJobLease
         }
         catch (TransientBrokerException ex)
         {
-            throw new FileScanTransientBrokerException(ex.BrokerName ?? "messaging", ex.Message, ex);
+            throw new FileScanTransientBrokerException(ex.BrokerName ?? DefaultBrokerName, ex.Message, ex);
         }
     }
 
@@ -86,7 +87,7 @@ public sealed class MessagingScanJobLease : IScanJobLease
         }
         catch (TransientBrokerException ex)
         {
-            throw new FileScanTransientBrokerException(ex.BrokerName ?? "messaging", ex.Message, ex);
+            throw new FileScanTransientBrokerException(ex.BrokerName ?? DefaultBrokerName, ex.Message, ex);
         }
     }
 
@@ -101,7 +102,7 @@ public sealed class MessagingScanJobLease : IScanJobLease
         }
         catch (TransientBrokerException ex)
         {
-            throw new FileScanTransientBrokerException(ex.BrokerName ?? "messaging", ex.Message, ex);
+            throw new FileScanTransientBrokerException(ex.BrokerName ?? DefaultBrokerName, ex.Message, ex);
         }
     }
 

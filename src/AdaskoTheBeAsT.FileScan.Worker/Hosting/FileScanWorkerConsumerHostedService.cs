@@ -21,7 +21,7 @@ namespace AdaskoTheBeAsT.FileScan.Worker.Hosting;
 /// </summary>
 public sealed class FileScanWorkerConsumerHostedService : BackgroundService
 {
-    private readonly IReadOnlyList<IScanJobSource> _sources;
+    private readonly List<IScanJobSource> _sources;
     private readonly IScanJobProcessor _processor;
     private readonly ISpoolCapacityMonitor _spoolCapacityMonitor;
     private readonly WorkerConsumerHealthState _healthState;
@@ -30,8 +30,6 @@ public sealed class FileScanWorkerConsumerHostedService : BackgroundService
     private readonly ILogger<FileScanWorkerConsumerHostedService> _logger;
     private readonly SemaphoreSlim _concurrencyGate;
     private readonly ConcurrentDictionary<long, Task> _inFlightTasks = new();
-    private readonly int _effectiveConcurrency;
-    private readonly long _minFreeSpoolBytes;
     private long _nextTaskId;
 
 #pragma warning disable S107 // Hosted service receives explicit DI collaborators for testability.
@@ -80,15 +78,15 @@ public sealed class FileScanWorkerConsumerHostedService : BackgroundService
         _hostOptions = hostOptions.Value;
         _logger = logger;
 
-        _effectiveConcurrency = ComputeEffectiveConcurrency(_spoolCapacityMonitor, _pipelineOptions);
-        _concurrencyGate = new SemaphoreSlim(_effectiveConcurrency, _effectiveConcurrency);
-        _minFreeSpoolBytes = ComputeMinFreeSpoolBytes(scanEngine.MaximumFileBytes, _spoolCapacityMonitor, _hostOptions);
+        EffectiveConcurrency = ComputeEffectiveConcurrency(_spoolCapacityMonitor, _pipelineOptions);
+        _concurrencyGate = new SemaphoreSlim(EffectiveConcurrency, EffectiveConcurrency);
+        MinFreeSpoolBytes = ComputeMinFreeSpoolBytes(scanEngine.MaximumFileBytes, _spoolCapacityMonitor, _hostOptions);
     }
 #pragma warning restore S107
 
-    internal int EffectiveConcurrency => _effectiveConcurrency;
+    internal int EffectiveConcurrency { get; }
 
-    internal long MinFreeSpoolBytes => _minFreeSpoolBytes;
+    internal long MinFreeSpoolBytes { get; }
 
     public override void Dispose()
     {
@@ -131,7 +129,7 @@ public sealed class FileScanWorkerConsumerHostedService : BackgroundService
             return;
         }
 
-        WorkerLogMessages.LogWorkerConsumerStarting(_logger, _sources.Count, _effectiveConcurrency);
+        WorkerLogMessages.LogWorkerConsumerStarting(_logger, _sources.Count, EffectiveConcurrency);
 
         var sourceLoops = _sources
             .Select(source => RunSourceLoopAsync(source, stoppingToken))
@@ -325,7 +323,7 @@ public sealed class FileScanWorkerConsumerHostedService : BackgroundService
             return 0;
         }
 
-        if (!_spoolCapacityMonitor.HasCapacity(_minFreeSpoolBytes))
+        if (!_spoolCapacityMonitor.HasCapacity(MinFreeSpoolBytes))
         {
             return 0;
         }

@@ -52,7 +52,7 @@ internal static class ClamAvResultMapper
             _ => ScanFailureCode.ScanError,
         };
 
-    private static IReadOnlyList<ScanFinding> MapFindings(
+    private static ScanFinding[] MapFindings(
         string engineName,
         IReadOnlyList<ClamAvScanFinding> findings)
     {

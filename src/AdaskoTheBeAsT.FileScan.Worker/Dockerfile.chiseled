@@ -21,8 +21,8 @@ COPY src/ src/
 
 RUN dotnet restore src/AdaskoTheBeAsT.FileScan.Worker/AdaskoTheBeAsT.FileScan.Worker.csproj \
     -r linux-x64 \
-    -p:ScanWorkerProviders=${SCAN_WORKER_PROVIDERS} \
-    -p:ScanEngines=${SCAN_ENGINES} \
+    "-p:ScanWorkerProviders=${SCAN_WORKER_PROVIDERS}" \
+    "-p:ScanEngines=${SCAN_ENGINES}" \
     -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false
 
 RUN dotnet publish src/AdaskoTheBeAsT.FileScan.Worker/AdaskoTheBeAsT.FileScan.Worker.csproj \
@@ -31,8 +31,8 @@ RUN dotnet publish src/AdaskoTheBeAsT.FileScan.Worker/AdaskoTheBeAsT.FileScan.Wo
     --no-restore \
     --self-contained false \
     -p:UseAppHost=false \
-    -p:ScanWorkerProviders=${SCAN_WORKER_PROVIDERS} \
-    -p:ScanEngines=${SCAN_ENGINES} \
+    "-p:ScanWorkerProviders=${SCAN_WORKER_PROVIDERS}" \
+    "-p:ScanEngines=${SCAN_ENGINES}" \
     -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false \
     -o /out
 

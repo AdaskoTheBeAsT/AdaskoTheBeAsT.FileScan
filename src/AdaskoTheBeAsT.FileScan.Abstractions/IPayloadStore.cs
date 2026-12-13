@@ -24,7 +24,7 @@ public interface IPayloadStore
 
     /// <summary>
     /// Returns a validated canonical local file path ONLY when <see cref="ReadMode"/> is
-    /// <see cref="PayloadReadMode.DirectLocalFilePath"/>. Remote or network-mounted stores must always return <c>false</c>.
+    /// <see cref="PayloadReadMode.DirectLocalFilePath"/>. Remote or network-mounted stores must always return <see langword="false"/>.
     /// </summary>
     bool TryResolveTrustedLocalPath(
         string objectKey,

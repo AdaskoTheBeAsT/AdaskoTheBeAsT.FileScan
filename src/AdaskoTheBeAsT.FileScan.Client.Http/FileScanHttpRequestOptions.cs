@@ -27,8 +27,7 @@ internal static class FileScanHttpRequestOptions
         }
 
         var contentLength = request.Content.Headers.ContentLength;
-        return contentLength.HasValue
-               && contentLength.Value <= maxRetryableContentBytes
+        return contentLength <= maxRetryableContentBytes
                && request.Content is not NonDisposingStreamContent;
     }
 }

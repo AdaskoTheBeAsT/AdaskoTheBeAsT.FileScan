@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -80,14 +79,12 @@ internal sealed class FileScanEngineReadinessHealthCheck(
         if (health.IsHealthy)
         {
             return HealthCheckResult.Healthy(
-                health.Description
-                ?? string.Create(CultureInfo.InvariantCulture, $"Engine '{health.EngineName}' is healthy."),
+                health.Description ?? $"Engine '{health.EngineName}' is healthy.",
                 data);
         }
 
         return HealthCheckResult.Unhealthy(
-            health.Description
-            ?? string.Create(CultureInfo.InvariantCulture, $"Engine '{health.EngineName}' is unhealthy."),
+            health.Description ?? $"Engine '{health.EngineName}' is unhealthy.",
             data: data);
     }
 

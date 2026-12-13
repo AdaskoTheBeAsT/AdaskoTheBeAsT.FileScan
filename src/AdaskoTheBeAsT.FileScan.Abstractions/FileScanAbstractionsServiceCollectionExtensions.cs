@@ -118,8 +118,7 @@ public static class FileScanAbstractionsServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(storage);
 
         services.AddFileScanWorkerPipeline();
-        if (options is null
-            || options.Enabled)
+        if (options?.Enabled ?? true)
         {
             services.AddSingleton<IPostScanAction>(_ => new StorageObjectTagPostScanAction(storage, options));
         }

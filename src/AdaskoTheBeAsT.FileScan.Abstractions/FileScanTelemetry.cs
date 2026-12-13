@@ -223,10 +223,7 @@ public static class FileScanTelemetry
         bool succeeded)
     {
         var publishOutcome = succeeded ? "success" : "error";
-        if (activity is not null)
-        {
-            activity.SetStatus(succeeded ? ActivityStatusCode.Ok : ActivityStatusCode.Error, publishOutcome);
-        }
+        activity?.SetStatus(succeeded ? ActivityStatusCode.Ok : ActivityStatusCode.Error, publishOutcome);
 
         VerdictsPublishedTotal.Add(
             1,

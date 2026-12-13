@@ -14,7 +14,7 @@ COPY src/ src/
 
 RUN dotnet restore src/AdaskoTheBeAsT.FileScan.WebApi/AdaskoTheBeAsT.FileScan.WebApi.csproj \
     -r linux-x64 \
-    -p:ScanEngines=${SCAN_ENGINES} \
+    "-p:ScanEngines=${SCAN_ENGINES}" \
     -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false
 
 RUN dotnet publish src/AdaskoTheBeAsT.FileScan.WebApi/AdaskoTheBeAsT.FileScan.WebApi.csproj \
@@ -23,7 +23,7 @@ RUN dotnet publish src/AdaskoTheBeAsT.FileScan.WebApi/AdaskoTheBeAsT.FileScan.We
     --no-restore \
     --self-contained false \
     -p:UseAppHost=false \
-    -p:ScanEngines=${SCAN_ENGINES} \
+    "-p:ScanEngines=${SCAN_ENGINES}" \
     -p:UseLocalClamAvProjects=false -p:UseLocalMessagingProjects=false -p:UseLocalStorageProjects=false -p:UseLocalYaraXProjects=false \
     -o /out
 

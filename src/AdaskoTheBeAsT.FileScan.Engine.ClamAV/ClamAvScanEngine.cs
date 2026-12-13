@@ -42,7 +42,7 @@ public sealed class ClamAvScanEngine
         if (!string.IsNullOrWhiteSpace(localMountRoot))
         {
             var fullRoot = Path.GetFullPath(localMountRoot.Trim());
-            _localMountRootWithSep = fullRoot.EndsWith(Path.DirectorySeparatorChar)
+            _localMountRootWithSep = fullRoot[^1] == Path.DirectorySeparatorChar
                 ? fullRoot
                 : fullRoot + Path.DirectorySeparatorChar;
         }
